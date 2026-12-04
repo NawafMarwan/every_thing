@@ -2,6 +2,19 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
+<!--
+  ════════════════════════════════════════════════════════════════
+  «رحلة الطائف» — خارطة تفاعلية لرحلة النبي ﷺ إلى الطائف
+  الرابط: alimni.org/Turkiz.html   (لا تغيّر اسم الملف حتى لا يتعطل الرابط)
+  ════════════════════════════════════════════════════════════════
+  ترتيب الملف: الأنماط (CSS) ← هيكل الصفحة ← السكربت.
+  في السكربت:
+    • STOPS: محطات الرحلة بالترتيب (العنوان، المكان، اللون، الإحداثيات ll، والنص html).
+      لتعديل نص محطة عدّل html فيها فقط.
+    • ما بعد STOPS: رسم الخارطة والخطوط والعلامات، وقائمة المحطات، وأزرار التنقل والتشغيل.
+  الخارطة تعتمد على مكتبة Leaflet (من cdnjs) وبلاطات خرائط CARTO؛ إن تعطّل أحدهما تختفي الخارطة.
+  تنبيه: الخطوط على الخارطة مرتبطة بترتيب المحطات (STOPS[0] ... STOPS[6])، فإن غيّرت الترتيب فراجع سطري L.polyline.
+-->
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#FF7A45">
 <title>رحلة الطائف</title>
@@ -222,10 +235,12 @@ footer { text-align: center; padding: 0 16px 32px; color: var(--muted); font-siz
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
+/* ---------- شارات المصادر التي تُلحق بنص كل محطة ---------- */
 const IH = '<span class="src ih">📖 سيرة ابن هشام</span>';
 const SH = '<span class="src sh">✅ صحيح البخاري ومسلم</span>';
 const IS = '<span class="src">📘 طبقات ابن سعد</span>';
 
+/* ---------- محطات الرحلة بالترتيب (رقم المحطة في الصفحة = ترتيبها هنا) ---------- */
 const STOPS = [
   {
     id: 'makkah-out', title: 'الخروج من مكة', place: 'مكة المكرمة', color: '#2F9BFF',
@@ -323,7 +338,7 @@ const markers = STOPS.map((s, i) => {
 });
 markers[6] = markers[0];
 
-/* ---------- المحطات ---------- */
+/* ---------- قائمة المحطات: بطاقة لكل محطة، والضغط عليها يفتح نصها وينقل الخارطة إليها ---------- */
 const list = document.getElementById('stops');
 STOPS.forEach((s, i) => {
   const el = document.createElement('article');
@@ -340,6 +355,7 @@ STOPS.forEach((s, i) => {
   list.appendChild(el);
 });
 
+/* select: يفتح المحطة رقم i، ويبرز علامتها، ويحرك الخارطة إليها */
 let current = -1, timer = null;
 function select(i, fromMap) {
   current = i;
@@ -357,6 +373,7 @@ function select(i, fromMap) {
   }
 }
 
+/* ---------- أزرار السابقة/التالية، و«تتبّع الرحلة» ينتقل بين المحطات كل 5 ثوانٍ ---------- */
 document.getElementById('next').onclick = () => { stopPlay(); select(Math.min(current + 1, STOPS.length - 1)); };
 document.getElementById('prev').onclick = () => { stopPlay(); select(Math.max(current - 1, 0)); };
 const playBtn = document.getElementById('play');

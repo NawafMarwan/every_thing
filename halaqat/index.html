@@ -2,6 +2,23 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
+<!--
+  ════════════════════════════════════════════════════════════════
+  صفحة «الحلقات النوعية» — مجمع الحوامي النموذجي، برعاية الشيخ عبدالله بن سعد الزعاقي رحمه الله
+  الرابط: alimni.org/halaqat   (والرابط القديم alimni.org/zaaqi يحوّل إليها)
+  ════════════════════════════════════════════════════════════════
+  هذا الملف «قالب» فقط: لا توجد فيه أرقام أي شهر. البيانات كلها في مجلد data/:
+    data/current.js   يحدد الشهر المعروض (سطر واحد)
+    data/YYYY-MM.js   ملف لكل شهر: الحلقات والمنجزات والصور والمقاطع والشكر
+  والصور في images/YYYY-MM/ لكل شهر.
+
+  لإضافة شهر جديد لا تعدّل هذا الملف؛ اتبع الخطوات المكتوبة في data/current.js.
+  الأشهر السابقة تبقى أرشيفًا مخفيًا، تُفتح بإضافة ?m=YYYY-MM إلى الرابط.
+
+  ترتيب الملف: الأنماط (CSS) ← هيكل الصفحة (HTML) ← السكربت الذي يقرأ بيانات الشهر ويملأ الصفحة.
+  التبويبات: الرئيسية · الحلقات · الإحصائيات · منجزاتنا · صور ومقاطع
+  (تبويبا «منجزاتنا» و«صور ومقاطع» يختفيان تلقائيًا إذا لم يكن في الشهر محتوى لهما).
+-->
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
 <title>الحلقات النوعية | مجمع الحوامي النموذجي — برعاية الشيخ عبدالله بن سعد الزعاقي رحمه الله</title>
 <meta name="description" content="التقرير الشهري لمشروع الحلقات النوعية في مجمع الحوامي النموذجي بالرياض، برعاية الشيخ عبدالله بن سعد الزعاقي رحمه الله.">
@@ -10,13 +27,13 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Amiri:ital,wght@0,400;0,700;1,400&family=Noto+Naskh+Arabic:wght@600;700&display=swap" rel="stylesheet">
 <style>
+/* ===== الألوان والمقاسات العامة (غيّر اللون هنا فيتغير في كل الصفحة) ===== */
 :root{
   --ink:#14283C;
   --ink-soft:#4B5F73;
   --blue:#2C7DB8;
   --blue-deep:#1B5C8C;
   --navy:#16304F;
-  --navy-2:#102540;
   --sky:#7DC1E8;
   --sky-tint:#DCEFFA;
   --sky-soft:#EEF7FD;
@@ -241,7 +258,6 @@ main{ position:relative; z-index:1; }
 .step .lvn{ font-size:22px; font-weight:800; line-height:1.1; }
 .step .nm{ font-size:11.5px; font-weight:700; line-height:1.35; margin-top:4px; }
 .step .st{ font-size:11px; opacity:.92; margin-top:2px; }
-.ladder-note{ font-size:12.5px; color:var(--ink-soft); margin-top:12px; text-align:center; }
 
 /* ===== Halaqa cards ===== */
 .toolbar{ display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; margin:34px 0 18px; }
@@ -321,7 +337,6 @@ main{ position:relative; z-index:1; }
 .panel-head{ display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-bottom:16px; }
 .panel-title{ font-size:18px; font-weight:800; display:flex; align-items:center; gap:8px; }
 .panel-title .dot{ width:9px; height:9px; border-radius:50%; background:var(--lime); }
-.panel-sub{ font-size:13px; color:var(--ink-soft); }
 .legend{ display:flex; gap:14px; font-size:13px; color:var(--ink-soft); font-weight:600; }
 .legend i{ display:inline-block; width:12px; height:12px; border-radius:4px; vertical-align:-1px; margin-inline-end:6px; }
 .two-col{ display:grid; grid-template-columns:1.1fr .9fr; gap:22px; align-items:start; }
@@ -440,6 +455,7 @@ footer{
 .footer-links svg{ width:16px; height:16px; }
 .footer-l3{ font-size:12px; color:#8FA7BE; }
 
+/* ظهور البطاقات تدريجيًا عند التمرير (يضيف السكربت in-view) */
 .reveal{ opacity:0; transform:translateY(16px); transition:opacity .55s ease, transform .55s ease; }
 .reveal.in-view{ opacity:1; transform:none; }
 
@@ -520,6 +536,7 @@ footer{
   </svg>
 </div>
 
+<!-- ================= الترويسة ================= -->
 <header class="site-header">
   <div class="header-inner">
     <div class="brand">
@@ -536,6 +553,7 @@ footer{
   </div>
 </header>
 
+<!-- ================= التبويبات: data-target = id القسم الذي يفتحه الزر ================= -->
 <nav class="site-nav" id="siteNav" aria-label="أقسام الصفحة">
   <ul class="nav-list">
     <li><button class="nav-btn active" data-target="home">الرئيسية</button></li>
@@ -546,6 +564,7 @@ footer{
   </ul>
 </nav>
 
+<!-- شريط الأرشيف: مخفي، ويظهر فقط عند فتح شهر قديم بالرابط ?m=YYYY-MM -->
 <div class="archive-bar" id="archiveBar" hidden><div class="wrap"><span id="archiveText"></span><a id="archiveLink" href="./">عرض التقرير الحالي</a></div></div>
 
 <main>
@@ -614,11 +633,12 @@ footer{
         </div>
       </div>
     </div>
+    <!-- صفحة «شكرًا»: تظهر هنا فقط إذا كان في ملف الشهر قسم thanks -->
     <div id="thanksBox"></div>
   </div>
 </section>
 
-<!-- ================= الحلقات التسع ================= -->
+<!-- ================= الحلقات: سُلّم المستويات وبطاقة لكل حلقة (عددها من ملف الشهر) ================= -->
 <section id="halaqat" class="page-section">
   <div class="wrap">
     <div class="section-head">
@@ -723,6 +743,7 @@ footer{
 
 </main>
 
+<!-- ================= التذييل ================= -->
 <footer>
   <div class="wrap footer-inner">
     <img class="footer-logo" src="images/logo-white.png" alt="مدرسة جامع الحوامي — جمعية تحفيظ القرآن بالرياض (مكنون)" width="503" height="195" loading="lazy">
@@ -737,12 +758,14 @@ footer{
   </div>
 </footer>
 
+<!-- عارض الصور المكبّرة: يفتح عند الضغط على أي عنصر فيه data-lightbox -->
 <dialog class="lightbox" id="lightbox">
   <button class="lb-close" id="lbClose" aria-label="إغلاق">×</button>
   <img id="lbImg" src="" alt="">
   <div class="lb-cap" id="lbCap"></div>
 </dialog>
 
+<!-- يحدد الشهر المعروض (window.CURRENT_MONTH)، ثم يحمّل السكربت أدناه ملف ذلك الشهر -->
 <script src="data/current.js"></script>
 <script>
 /* ============ بيانات الشهر ============
