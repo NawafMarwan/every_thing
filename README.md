@@ -29,7 +29,6 @@ halaqat/
 zaaqi/index.html        تحويل من الرابط القديم
 uni_calender.html       مسار المذاكرة
 Turkiz.html             رحلة الطائف
-videos/                 مقطعان قديمان غير مستعملين في أي صفحة حاليًا
 CNAME                   اسم النطاق alimni.org (لا يُحذف)
 .nojekyll               يمنع GitHub Pages من معالجة الملفات (لا يُحذف)
 ```
