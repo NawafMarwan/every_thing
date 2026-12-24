@@ -217,9 +217,16 @@ main{ position:relative; z-index:1; }
 
 /* ===== KPI Targets page ===== */
 .kpi-targets-grid{
-  display:grid; grid-template-columns:repeat(auto-fit,minmax(290px,1fr));
+  /* البطاقات أربع: صف واحد على الشاشات العريضة، وصفّان (2×2) على المتوسطة، وعمود واحد على الجوال،
+     حتى لا تبقى بطاقة وحيدة في صف مستقل */
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr));
   gap:24px; margin-bottom:32px;
 }
+@media (min-width:1180px){
+  .kpi-targets-grid{ grid-template-columns:repeat(4,minmax(0,1fr)); gap:18px; }
+  .kpi-targets-grid .kpi-target-card{ padding:24px 20px; }
+}
+@media (max-width:640px){ .kpi-targets-grid{ grid-template-columns:minmax(0,1fr); } }
 .kpi-target-card{
   background:var(--white); border:1px solid var(--line); border-radius:20px;
   padding:28px 24px; box-shadow:var(--shadow);
@@ -336,13 +343,24 @@ main{ position:relative; z-index:1; }
 }
 .milestone-note svg{ width:16px; height:16px; flex-shrink:0; margin-top:2px; color:var(--teal); }
 .milestone-note strong{ color:var(--ink); font-weight:800; }
-.milestone-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:14px; margin-bottom:8px; }
-.milestone-card{ background:var(--white); border-radius:14px; padding:18px; text-align:center; box-shadow:var(--shadow); border-bottom:3px solid var(--teal); }
+.milestone-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(96px,1fr)); gap:14px; margin-bottom:8px; }
+.milestone-card{ background:var(--white); border-radius:14px; padding:18px; text-align:center; box-shadow:var(--shadow); border-bottom:3px solid var(--teal); display:flex; flex-direction:column; }
+/* m-label يتمدد فتصطف «الحصيلة» أسفل كل البطاقات بنفس المستوى حتى لو التفّ نص أحدها على سطرين */
+.milestone-card .m-label{ flex:1; }
 .milestone-card .m-num{ font-weight:800; font-size:28px; color:var(--teal); direction:ltr; }
 .milestone-card .m-label{ font-size:13px; color:var(--ink-soft); margin-top:6px; }
 /* حصيلة العام حتى هذا الربع (مجموع الأرباع السابقة مع هذا الربع)، تحت رقم الربع في كل بطاقة إنجاز */
-.milestone-card .m-total{ margin-top:10px; padding-top:8px; border-top:1px dashed var(--line); font-size:12.5px; color:var(--gold-deep); }
-.milestone-card .m-total strong{ font-weight:800; font-size:15px; }
+.milestone-card .m-total{ margin-top:10px; padding-top:8px; border-top:1px dashed var(--line); font-size:12.5px; color:var(--gold-deep); line-height:1.5; }
+.milestone-card .m-total strong{ display:block; font-weight:800; font-size:17px; }
+/* الجوال: البطاقات الثلاث جنبًا إلى جنب بحجم أصغر، بدل ثلاث بطاقات طويلة بعرض الشاشة */
+@media (max-width:600px){
+  .milestone-grid{ gap:8px; }
+  .milestone-card{ padding:12px 6px; border-radius:12px; }
+  .milestone-card .m-num{ font-size:24px; }
+  .milestone-card .m-label{ font-size:11.5px; line-height:1.55; margin-top:4px; }
+  .milestone-card .m-total{ font-size:10.5px; margin-top:8px; padding-top:6px; }
+  .milestone-card .m-total strong{ font-size:15px; }
+}
 
 /* ===== Track panel: أعمدة / دائري / قائمة ===== */
 .panel-head{ display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-bottom:14px; }
@@ -363,6 +381,15 @@ main{ position:relative; z-index:1; }
 .gauge-row{ display:flex; gap:18px; flex-wrap:wrap; }
 .gauge{ flex:1; min-width:130px; text-align:center; }
 .gauge .ring{ width:110px; height:110px; margin:0 auto 8px; }
+/* لوحة «مؤشرات الإنجاز» بجانب رسم المسارات: تتمدد بطول اللوحة المجاورة وتتوسط الدائرتان فيها
+   بحجم أكبر، بدل ترك فراغ كبير أسفلها. على الشاشات الضيقة (عمود واحد) يبقى الحجم العادي */
+@media (min-width:861px){
+  .two-col > .panel:last-child{ display:flex; flex-direction:column; }
+  .two-col > .panel:last-child .gauge-row{ flex:1; align-items:center; }
+  .two-col > .panel:last-child .gauge .ring,
+  .two-col > .panel:last-child .gauge-empty{ width:150px; height:150px; }
+  .two-col > .panel:last-child .gauge .g-label{ font-size:14.5px; font-weight:700; }
+}
 .gauge .g-label{ font-size:13px; color:var(--ink-soft); }
 .gauge-empty{
   width:110px; height:110px; margin:0 auto 8px; display:flex; align-items:center; justify-content:center;
@@ -1309,7 +1336,7 @@ function renderStatsBlock(container, dataset, key, opts){
       '<div class="milestone-grid">' + dataset.milestones.map(function(m, i){
         var total = yearToDate ? yearToDate[i] : null;
         return '<div class="milestone-card reveal"><div class="m-num">'+fmtNum(m.value)+'</div><div class="m-label">'+m.label+'</div>' +
-          (total!=null && total!==m.value ? '<div class="m-total">الحصيلة منذ بداية العام: <strong>'+fmtNum(total)+'</strong></div>' : '') +
+          (total!=null && total!==m.value ? '<div class="m-total">الحصيلة منذ بداية العام<strong>'+fmtNum(total)+'</strong></div>' : '') +
           '</div>';
       }).join('') + '</div>' +
       '<div class="milestone-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l2 2"/></svg>' +
