@@ -19,7 +19,7 @@
 
 ```
 index.html              صفحة «علّم أعجميًا»
-images/                 صور «علّم أعجميًا»: المعرض (photo-N)، وشعار المدرسة hawami-logo.png، وشعار المؤسسة awqaf-logo.png
+images/                 صور «علّم أعجميًا»: المعرض (photo-N)، وشعار المدرسة hawami-logo.png، وشعار المؤسسة awqaf-logo.png، وأيقونة التبويب (favicon-32 وicon-192 وapple-touch-icon)
 vendor/                 مكتبات خارجية محفوظة داخل الموقع (Chart.js للرسوم البيانية). لا تُعدَّل
 halaqat/
   index.html            قالب صفحة الحلقات النوعية (لا أرقام فيه)
